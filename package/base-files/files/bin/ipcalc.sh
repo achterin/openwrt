@@ -6,69 +6,69 @@
 # decimal output format.
 # hook for library function
 _ip2str() {
-    local var="$1" n="$2"
-    assert_uint32 "$n" || exit 1
+	local var="$1" n="$2"
+	assert_uint32 "$n" || exit 1
 
-    if [ "$decimal" -ne 0 ]; then
-	export -- "$var=$n"
-    elif [ "$hexadecimal" -ne 0 ]; then
-	export -- "$var=$(printf "%x" "$n")"
-    else
-        ip2str "$@"
-    fi
+	if [ "$decimal" -ne 0 ]; then
+		export -- "$var=$n"
+	elif [ "$hexadecimal" -ne 0 ]; then
+		export -- "$var=$(printf "%x" "$n")"
+	else
+		ip2str "$@"
+	fi
 }
 
 usage() {
-    echo "Usage: ${0##*/} [ -d | -x ] address/prefix [ start limit ]" >&2
-    exit 1
+	echo "Usage: ${0##*/} [ -d | -x ] address/prefix [ start limit ]" >&2
+	exit 1
 }
 
 decimal=0
 hexadecimal=0
 if [ "$1" = "-d" ]; then
-    decimal=1
-    shift
+	decimal=1
+	shift
 elif [ "$1" = "-x" ]; then
-    hexadecimal=1
-    shift
+	hexadecimal=1
+	shift
 fi
 
 if [ $# -eq 0 ]; then
-    usage
+	usage
 fi
 
 case "$1" in
 */*.*)
-    # data is n.n.n.n/m.m.m.m format, like on a Cisco router
-    str2ip ipaddr "${1%/*}" || exit 1
-    str2ip netmask "${1#*/}" || exit 1
-    netmask2prefix prefix "$netmask" || exit 1
-    shift
-    ;;
+	# data is n.n.n.n/m.m.m.m format, like on a Cisco router
+	str2ip ipaddr "${1%/*}" || exit 1
+	str2ip netmask "${1#*/}" || exit 1
+	netmask2prefix prefix "$netmask" || exit 1
+	shift
+	;;
 */*)
-    # more modern prefix notation of n.n.n.n/p
-    str2ip ipaddr "${1%/*}" || exit 1
-    prefix="${1#*/}"
-    assert_uint32 "$prefix" || exit 1
-    if [ "$prefix" -gt 32 ]; then
-	printf "Prefix out of range (%s)\n" "$prefix" >&2
-	exit 1
-    fi
-    prefix2netmask netmask "$prefix" || exit 1
-    shift
-    ;;
+	# more modern prefix notation of n.n.n.n/p
+	str2ip ipaddr "${1%/*}" || exit 1
+	prefix="${1#*/}"
+	assert_uint32 "$prefix" || exit 1
+	if [ "$prefix" -gt 32 ]; then
+		printf "Prefix out of range (%s)\n" "$prefix" >&2
+		exit 1
+	fi
+	prefix2netmask netmask "$prefix" || exit 1
+	shift
+	;;
 *)
-    # address and netmask as two separate arguments
-    str2ip ipaddr "$1" || exit 1
-    str2ip netmask "$2" || exit 1
-    netmask2prefix prefix "$netmask" || exit 1
-    shift 2
-    ;;
+	# address and netmask as two separate arguments
+	str2ip ipaddr "$1" || exit 1
+	str2ip netmask "$2" || exit 1
+	netmask2prefix prefix "$netmask" || exit 1
+	shift 2
+	;;
 esac
 
 # we either have no arguments left, or we have a range start and length
 if [ $# -ne 0 ] && [ $# -ne 2 ]; then
-    usage
+	usage
 fi
 
 # complement of the netmask, i.e. the hostmask
@@ -85,8 +85,8 @@ echo "IP=$IP"
 echo "NETMASK=$NETMASK"
 # don't include this-network or broadcast addresses
 if [ "$prefix" -le 30 ]; then
-    _ip2str BROADCAST "$broadcast"
-    echo "BROADCAST=$BROADCAST"
+	_ip2str BROADCAST "$broadcast"
+	echo "BROADCAST=$BROADCAST"
 fi
 echo "NETWORK=$NETWORK"
 echo "PREFIX=$prefix"
@@ -97,9 +97,9 @@ echo "COUNT=$count"
 [ -z "$1$2" ] && exit 0
 
 if [ "$prefix" -le 30 ]; then
-    lower=$((network + 1))
+	lower=$((network + 1))
 else
-    lower="$network"
+	lower="$network"
 fi
 
 start="$1"
@@ -109,11 +109,11 @@ start=$((network | (start & hostmask)))
 [ "$start" -eq "$ipaddr" ] && start=$((start + 1))
 
 if [ "$prefix" -le 30 ]; then
-    upper=$(((network | hostmask) - 1))
+	upper=$(((network | hostmask) - 1))
 elif [ "$prefix" -eq 31 ]; then
-    upper=$((network | hostmask))
+	upper=$((network | hostmask))
 else
-    upper="$network"
+	upper="$network"
 fi
 
 range="$2"
@@ -123,15 +123,15 @@ end=$((start + range - 1))
 [ "$end" -eq "$ipaddr" ] && end=$((end - 1))
 
 if [ "$start" -gt "$end" ]; then
-    echo "network ($NETWORK/$prefix) too small" >&2
-    exit 1
+	echo "network ($NETWORK/$prefix) too small" >&2
+	exit 1
 fi
 
 _ip2str START "$start"
 _ip2str END "$end"
 
 if [ "$start" -le "$ipaddr" ] && [ "$ipaddr" -le "$end" ]; then
-    echo "warning: address $IP inside range $START..$END" >&2
+	echo "warning: address $IP inside range $START..$END" >&2
 fi
 
 echo "START=$START"
