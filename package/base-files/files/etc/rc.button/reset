@@ -9,11 +9,11 @@ pressed)
 	[ -z "$OVERLAY" ] && return 0
 
 	return 5
-;;
+	;;
 timeout)
 	. /etc/diag.sh
 	set_state failsafe
-;;
+	;;
 released)
 	if [ "$SEEN" -lt 1 ]
 	then
@@ -25,7 +25,7 @@ released)
 		echo "FACTORY RESET" > /dev/console
 		factoryreset -y && reboot &
 	fi
-;;
+	;;
 esac
 
 return 0

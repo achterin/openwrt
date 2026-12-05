@@ -146,12 +146,12 @@ config_unset() {
 # config_get <section> <option>
 config_get() {
 	case "$2${3:-$1}" in
-		*[!A-Za-z0-9_]*) : ;;
-		*)
-			case "$3" in
-				"") eval echo "\"\${CONFIG_${1}_${2}:-\${4}}\"";;
-				*)  eval export ${NO_EXPORT:+-n} -- "${1}=\${CONFIG_${2}_${3}:-\${4}}";;
-			esac
+	*[!A-Za-z0-9_]*) : ;;
+	*)
+		case "$3" in
+			"") eval echo "\"\${CONFIG_${1}_${2}:-\${4}}\"";;
+			*)  eval export ${NO_EXPORT:+-n} -- "${1}=\${CONFIG_${2}_${3}:-\${4}}";;
+		esac
 		;;
 	esac
 }
@@ -334,17 +334,17 @@ update_alternatives() {
 				done
 			fi
 			case "$action" in
-				install)
-					if [ "$best_prio" -lt "$pkg_prio" ]; then
-						ln -sf "$pkg_src" "$root/$pkg_target"
-						echo "add alternative: $pkg_target -> $pkg_src"
-					fi
+			install)
+				if [ "$best_prio" -lt "$pkg_prio" ]; then
+					ln -sf "$pkg_src" "$root/$pkg_target"
+					echo "add alternative: $pkg_target -> $pkg_src"
+				fi
 				;;
-				remove)
-					if [ "$best_prio" -lt "$pkg_prio" ]; then
-						ln -sf "$best_src" "$root/$pkg_target"
-						echo "add alternative: $pkg_target -> $best_src"
-					fi
+			remove)
+				if [ "$best_prio" -lt "$pkg_prio" ]; then
+					ln -sf "$best_src" "$root/$pkg_target"
+					echo "add alternative: $pkg_target -> $best_src"
+				fi
 				;;
 			esac
 		done

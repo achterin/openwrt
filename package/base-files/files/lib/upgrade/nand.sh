@@ -412,22 +412,22 @@ nand_do_flash_file() {
 	[ ! "$(find_mtd_index "$CI_UBIPART")" ] && CI_UBIPART=rootfs
 
 	case "$file_type" in
-		"fit")
-			nand_verify_if_gzip_file "$file" "$cmd" || return 1
-			nand_upgrade_fit "$file" "$cmd"
-			;;
-		"ubi")
-			nand_verify_if_gzip_file "$file" "$cmd" || return 1
-			nand_upgrade_ubinized "$file" "$cmd"
-			;;
-		"ubifs")
-			nand_verify_if_gzip_file "$file" "$cmd" || return 1
-			nand_upgrade_ubifs "$file" "$cmd"
-			;;
-		*)
-			nand_verify_tar_file "$file" "$cmd" || return 1
-			nand_upgrade_tar "$file" "$cmd"
-			;;
+	"fit")
+		nand_verify_if_gzip_file "$file" "$cmd" || return 1
+		nand_upgrade_fit "$file" "$cmd"
+		;;
+	"ubi")
+		nand_verify_if_gzip_file "$file" "$cmd" || return 1
+		nand_upgrade_ubinized "$file" "$cmd"
+		;;
+	"ubifs")
+		nand_verify_if_gzip_file "$file" "$cmd" || return 1
+		nand_upgrade_ubifs "$file" "$cmd"
+		;;
+	*)
+		nand_verify_tar_file "$file" "$cmd" || return 1
+		nand_upgrade_tar "$file" "$cmd"
+		;;
 	esac
 }
 

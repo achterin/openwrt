@@ -259,28 +259,28 @@ ucidef_add_switch() {
 
 			for port in "$@"; do
 				case "$port" in
-					[0-9]*@*)
-						num="${port%%@*}"
-						device="${port##*@}"
-						need_tag=0
-						want_untag=0
-						[ "${num%t}" != "$num" ] && {
-							num="${num%t}"
-							need_tag=1
-						}
-						[ "${num%u}" != "$num" ] && {
-							num="${num%u}"
-							want_untag=1
-						}
+				[0-9]*@*)
+					num="${port%%@*}"
+					device="${port##*@}"
+					need_tag=0
+					want_untag=0
+					[ "${num%t}" != "$num" ] && {
+						num="${num%t}"
+						need_tag=1
+					}
+					[ "${num%u}" != "$num" ] && {
+						num="${num%u}"
+						want_untag=1
+					}
 					;;
-					[0-9]*:*:[0-9]*)
-						num="${port%%:*}"
-						index="${port##*:}"
-						role="${port#[0-9]*:}"; role="${role%:*}"
+				[0-9]*:*:[0-9]*)
+					num="${port%%:*}"
+					index="${port##*:}"
+					role="${port#[0-9]*:}"; role="${role%:*}"
 					;;
-					[0-9]*:*)
-						num="${port%%:*}"
-						role="${port##*:}"
+				[0-9]*:*)
+					num="${port%%:*}"
+					role="${port##*:}"
 					;;
 				esac
 

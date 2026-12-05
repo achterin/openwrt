@@ -177,63 +177,63 @@ generate_network() {
 	EOF
 
 	case "$protocol" in
-		static)
-			local ipad netm prefix
-			case "$1" in
-				lan) ipad=${ipaddr:-"192.168.1.1"} ;;
-				*) ipad=${ipaddr:-"192.168.$((addr_offset++)).1"} ;;
-			esac
+	static)
+		local ipad netm prefix
+		case "$1" in
+			lan) ipad=${ipaddr:-"192.168.1.1"} ;;
+			*) ipad=${ipaddr:-"192.168.$((addr_offset++)).1"} ;;
+		esac
 
-			netm=${netmask:-"255.255.255.0"}
-			str2ip netm "$netm"
-			netmask2prefix prefix "$netm"
+		netm=${netmask:-"255.255.255.0"}
+		str2ip netm "$netm"
+		netmask2prefix prefix "$netm"
 
-			uci -q batch <<-EOF
+		uci -q batch <<-EOF
 				set network.$1.proto='static'
 				add_list network.$1.ipaddr='$ipad/$prefix'
-			EOF
-			[ -e /proc/sys/net/ipv6 ] && uci set network.$1.ip6assign='60'
+		EOF
+		[ -e /proc/sys/net/ipv6 ] && uci set network.$1.ip6assign='60'
 		;;
 
-		dhcp)
-			# fixup IPv6 slave interface if parent is a bridge
-			[ "$type" = "bridge" ] && device="br-$1"
+	dhcp)
+		# fixup IPv6 slave interface if parent is a bridge
+		[ "$type" = "bridge" ] && device="br-$1"
 
-			uci set network.$1.proto='dhcp'
-			[ -e /proc/sys/net/ipv6 ] && {
-				uci -q batch <<-EOF
+		uci set network.$1.proto='dhcp'
+		[ -e /proc/sys/net/ipv6 ] && {
+			uci -q batch <<-EOF
 					delete network.${1}6
 					set network.${1}6='interface'
 					set network.${1}6.device='$device'
 					set network.${1}6.proto='dhcpv6'
-				EOF
-			}
+			EOF
+		}
 		;;
 
-		pppoe)
-			uci -q batch <<-EOF
+	pppoe)
+		uci -q batch <<-EOF
 				set network.$1.proto='pppoe'
 				set network.$1.username='username'
 				set network.$1.password='password'
-			EOF
-			[ -e /proc/sys/net/ipv6 ] && {
-				uci -q batch <<-EOF
+		EOF
+		[ -e /proc/sys/net/ipv6 ] && {
+			uci -q batch <<-EOF
 					set network.$1.ipv6='1'
 					delete network.${1}6
 					set network.${1}6='interface'
 					set network.${1}6.device='@${1}'
 					set network.${1}6.proto='dhcpv6'
-				EOF
-			}
+			EOF
+		}
 		;;
 
-		ncm|\
-		qmi|\
-		mbim)
-			uci -q batch <<-EOF
+	ncm|\
+	qmi|\
+	mbim)
+		uci -q batch <<-EOF
 				set network.$1.proto='${protocol}'
 				set network.$1.pdptype='ipv4'
-			EOF
+		EOF
 		;;
 	esac
 }
@@ -436,90 +436,90 @@ generate_led() {
 	done
 
 	case "$type" in
-		brightness)
-			local brightness
-			json_get_vars brightness
-			[ -n "$brightness" ] && uci -q set system.$cfg.brightness="$brightness"
+	brightness)
+		local brightness
+		json_get_vars brightness
+		[ -n "$brightness" ] && uci -q set system.$cfg.brightness="$brightness"
 		;;
 
-		gpio)
-			local gpio inverted
-			json_get_vars gpio inverted
-			uci -q batch <<-EOF
+	gpio)
+		local gpio inverted
+		json_get_vars gpio inverted
+		uci -q batch <<-EOF
 				set system.$cfg.trigger='gpio'
 				set system.$cfg.gpio='$gpio'
 				set system.$cfg.inverted='$inverted'
-			EOF
+		EOF
 		;;
 
-		netdev)
-			local device mode
-			json_get_vars device mode
-			uci -q batch <<-EOF
+	netdev)
+		local device mode
+		json_get_vars device mode
+		uci -q batch <<-EOF
 				set system.$cfg.trigger='netdev'
 				set system.$cfg.mode='$mode'
 				set system.$cfg.dev='$device'
-			EOF
+		EOF
 		;;
 
-		usb)
-			local device
-			json_get_vars device
-			uci -q batch <<-EOF
+	usb)
+		local device
+		json_get_vars device
+		uci -q batch <<-EOF
 				set system.$cfg.trigger='usbdev'
 				set system.$cfg.interval='50'
 				set system.$cfg.dev='$device'
-			EOF
+		EOF
 		;;
 
-		usbport)
-			local ports port
-			json_get_values ports ports
-			uci set system.$cfg.trigger='usbport'
-			for port in $ports; do
-				uci add_list system.$cfg.port=$port
-			done
+	usbport)
+		local ports port
+		json_get_values ports ports
+		uci set system.$cfg.trigger='usbport'
+		for port in $ports; do
+			uci add_list system.$cfg.port=$port
+		done
 		;;
 
-		rssi)
-			local iface minq maxq offset factor
-			json_get_vars iface minq maxq offset factor
-			uci -q batch <<-EOF
+	rssi)
+		local iface minq maxq offset factor
+		json_get_vars iface minq maxq offset factor
+		uci -q batch <<-EOF
 				set system.$cfg.trigger='rssi'
 				set system.$cfg.iface='rssid_$iface'
 				set system.$cfg.minq='$minq'
 				set system.$cfg.maxq='$maxq'
 				set system.$cfg.offset='$offset'
 				set system.$cfg.factor='$factor'
-			EOF
+		EOF
 		;;
 
-		switch)
-			local port_mask speed_mask mode
-			json_get_vars port_mask speed_mask mode
-			uci -q batch <<-EOF
+	switch)
+		local port_mask speed_mask mode
+		json_get_vars port_mask speed_mask mode
+		uci -q batch <<-EOF
 				set system.$cfg.port_mask='$port_mask'
 				set system.$cfg.speed_mask='$speed_mask'
 				set system.$cfg.mode='$mode'
-			EOF
+		EOF
 		;;
 
-		portstate)
-			local port_state
-			json_get_vars port_state
-			uci -q batch <<-EOF
+	portstate)
+		local port_state
+		json_get_vars port_state
+		uci -q batch <<-EOF
 				set system.$cfg.port_state='$port_state'
-			EOF
+		EOF
 		;;
 
-		timer|oneshot)
-			local delayon delayoff
-			json_get_vars delayon delayoff
-			uci -q batch <<-EOF
+	timer|oneshot)
+		local delayon delayoff
+		json_get_vars delayon delayoff
+		uci -q batch <<-EOF
 				set system.$cfg.trigger='$type'
 				set system.$cfg.delayon='$delayon'
 				set system.$cfg.delayoff='$delayoff'
-			EOF
+		EOF
 		;;
 	esac
 

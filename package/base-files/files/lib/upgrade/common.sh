@@ -130,27 +130,27 @@ get_magic_fat32() {
 identify_magic_long() {
 	local magic=$1
 	case "$magic" in
-		"55424923")
-			echo "ubi"
-			;;
-		"31181006")
-			echo "ubifs"
-			;;
-		"68737173")
-			echo "squashfs"
-			;;
-		"d00dfeed")
-			echo "fit"
-			;;
-		"4349"*)
-			echo "combined"
-			;;
-		"1f8b"*)
-			echo "gzip"
-			;;
-		*)
-			echo "unknown $magic"
-			;;
+	"55424923")
+		echo "ubi"
+		;;
+	"31181006")
+		echo "ubifs"
+		;;
+	"68737173")
+		echo "squashfs"
+		;;
+	"d00dfeed")
+		echo "fit"
+		;;
+	"4349"*)
+		echo "combined"
+		;;
+	"1f8b"*)
+		echo "gzip"
+		;;
+	*)
+		echo "unknown $magic"
+		;;
 	esac
 }
 
@@ -171,44 +171,44 @@ export_bootdevice() {
 	local rootpart="$(cmdline_get_var root)"
 
 	case "$rootpart" in
-		PARTUUID=[a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9]-[a-f0-9][a-f0-9])
-			uuid="${rootpart#PARTUUID=}"
-			uuid="${uuid%-[a-f0-9][a-f0-9]}"
-			for blockdev in $(find /dev -type b); do
-				set -- $(dd if=$blockdev bs=1 skip=440 count=4 2>/dev/null | hexdump -v -e '4/1 "%02x "')
-				if [ "$4$3$2$1" = "$uuid" ]; then
-					uevent="/sys/class/block/${blockdev##*/}/uevent"
-					break
-				fi
-			done
+	PARTUUID=[a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9][a-f0-9]-[a-f0-9][a-f0-9])
+		uuid="${rootpart#PARTUUID=}"
+		uuid="${uuid%-[a-f0-9][a-f0-9]}"
+		for blockdev in $(find /dev -type b); do
+			set -- $(dd if=$blockdev bs=1 skip=440 count=4 2>/dev/null | hexdump -v -e '4/1 "%02x "')
+			if [ "$4$3$2$1" = "$uuid" ]; then
+				uevent="/sys/class/block/${blockdev##*/}/uevent"
+				break
+			fi
+		done
 		;;
-		PARTUUID=????????-????-????-????-??????????0?/PARTNROFF=1 | \
-		PARTUUID=????????-????-????-????-??????????02)
-			uuid="${rootpart#PARTUUID=}"
-			uuid="${uuid%/PARTNROFF=1}"
-			uuid="${uuid%0?}00"
-			for disk in $(find /dev -type b); do
-				set -- $(dd if=$disk bs=1 skip=568 count=16 2>/dev/null | hexdump -v -e '8/1 "%02x "" "2/1 "%02x""-"6/1 "%02x"')
-				if [ "$4$3$2$1-$6$5-$8$7-$9" = "$uuid" ]; then
-					uevent="/sys/class/block/${disk##*/}/uevent"
-					break
-				fi
-			done
+	PARTUUID=????????-????-????-????-??????????0?/PARTNROFF=1 | \
+	PARTUUID=????????-????-????-????-??????????02)
+		uuid="${rootpart#PARTUUID=}"
+		uuid="${uuid%/PARTNROFF=1}"
+		uuid="${uuid%0?}00"
+		for disk in $(find /dev -type b); do
+			set -- $(dd if=$disk bs=1 skip=568 count=16 2>/dev/null | hexdump -v -e '8/1 "%02x "" "2/1 "%02x""-"6/1 "%02x"')
+			if [ "$4$3$2$1-$6$5-$8$7-$9" = "$uuid" ]; then
+				uevent="/sys/class/block/${disk##*/}/uevent"
+				break
+			fi
+		done
 		;;
-		/dev/*)
-			uevent="/sys/class/block/${rootpart##*/}/../uevent"
+	/dev/*)
+		uevent="/sys/class/block/${rootpart##*/}/../uevent"
 		;;
-		0x[a-f0-9][a-f0-9][a-f0-9] | 0x[a-f0-9][a-f0-9][a-f0-9][a-f0-9] | \
-		[a-f0-9][a-f0-9][a-f0-9] | [a-f0-9][a-f0-9][a-f0-9][a-f0-9])
-			rootpart=0x${rootpart#0x}
-			for class in /sys/class/block/*; do
-				while read line; do
-					export -n "$line"
-				done < "$class/uevent"
-				if [ $((rootpart/256)) = $MAJOR -a $((rootpart%256)) = $MINOR ]; then
-					uevent="$class/../uevent"
-				fi
-			done
+	0x[a-f0-9][a-f0-9][a-f0-9] | 0x[a-f0-9][a-f0-9][a-f0-9][a-f0-9] | \
+	[a-f0-9][a-f0-9][a-f0-9] | [a-f0-9][a-f0-9][a-f0-9][a-f0-9])
+		rootpart=0x${rootpart#0x}
+		for class in /sys/class/block/*; do
+			while read line; do
+				export -n "$line"
+			done < "$class/uevent"
+			if [ $((rootpart/256)) = $MAJOR -a $((rootpart%256)) = $MINOR ]; then
+				uevent="$class/../uevent"
+			fi
+		done
 		;;
 	esac
 

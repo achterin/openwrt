@@ -39,31 +39,31 @@ export CONFFILES=/tmp/sysupgrade.conffiles
 # parse options
 while [ -n "$1" ]; do
 	case "$1" in
-		-i) export INTERACTIVE=1;;
-		-v) export VERBOSE="$(($VERBOSE + 1))";;
-		-q) export VERBOSE="$(($VERBOSE - 1))";;
-		-n) export SAVE_CONFIG=0;;
-		-c) SAVE_OVERLAY=1 SAVE_OVERLAY_PATH=/etc;;
-		-o) SAVE_OVERLAY=1 SAVE_OVERLAY_PATH=/;;
-		-p) export SAVE_PARTITIONS=0;;
-		-P) ADD_PROVISIONING=1;;
-		--no-provisioning) ADD_PROVISIONING=0;;
-		-k) SAVE_INSTALLED_PKGS=1;;
-		-u) SKIP_UNCHANGED=1;;
-		-b|--create-backup) CONF_BACKUP="$2" NEED_IMAGE=1; shift;;
-		-r|--restore-backup) CONF_RESTORE="$2" NEED_IMAGE=1; shift;;
-		-l|--list-backup) CONF_BACKUP_LIST=1;;
-		-f) CONF_IMAGE="$2"; shift;;
-		-s) USE_CURR_PART=1;;
-		-F|--force) export FORCE=1;;
-		-T|--test) TEST=1;;
-		-h|--help) HELP=1; break;;
-		--ignore-minor-compat-version) export IGNORE_MINOR_COMPAT=1;;
-		-*)
-			echo "Invalid option: $1" >&2
-			exit 1
+	-i) export INTERACTIVE=1;;
+	-v) export VERBOSE="$(($VERBOSE + 1))";;
+	-q) export VERBOSE="$(($VERBOSE - 1))";;
+	-n) export SAVE_CONFIG=0;;
+	-c) SAVE_OVERLAY=1 SAVE_OVERLAY_PATH=/etc;;
+	-o) SAVE_OVERLAY=1 SAVE_OVERLAY_PATH=/;;
+	-p) export SAVE_PARTITIONS=0;;
+	-P) ADD_PROVISIONING=1;;
+	--no-provisioning) ADD_PROVISIONING=0;;
+	-k) SAVE_INSTALLED_PKGS=1;;
+	-u) SKIP_UNCHANGED=1;;
+	-b|--create-backup) CONF_BACKUP="$2" NEED_IMAGE=1; shift;;
+	-r|--restore-backup) CONF_RESTORE="$2" NEED_IMAGE=1; shift;;
+	-l|--list-backup) CONF_BACKUP_LIST=1;;
+	-f) CONF_IMAGE="$2"; shift;;
+	-s) USE_CURR_PART=1;;
+	-F|--force) export FORCE=1;;
+	-T|--test) TEST=1;;
+	-h|--help) HELP=1; break;;
+	--ignore-minor-compat-version) export IGNORE_MINOR_COMPAT=1;;
+	-*)
+		echo "Invalid option: $1" >&2
+		exit 1
 		;;
-		*) break;;
+	*) break;;
 	esac
 	shift;
 done
@@ -381,26 +381,26 @@ type platform_check_image >/dev/null 2>/dev/null || {
 }
 
 case "$IMAGE" in
-	http://*|\
-	https://*)
-		wget -O/tmp/sysupgrade.img "$IMAGE" || exit 1
-		IMAGE=/tmp/sysupgrade.img
-		;;
+http://*|\
+https://*)
+	wget -O/tmp/sysupgrade.img "$IMAGE" || exit 1
+	IMAGE=/tmp/sysupgrade.img
+	;;
 esac
 
 IMAGE="$(readlink -f "$IMAGE")"
 
 case "$IMAGE" in
-	'')
-		echo "Image file not found." >&2
-		exit 1
-		;;
-	/tmp/*)	;;
-	*)
-		v "Image not in /tmp, copying..."
-		cp -f "$IMAGE" /tmp/sysupgrade.img
-		IMAGE=/tmp/sysupgrade.img
-		;;
+'')
+	echo "Image file not found." >&2
+	exit 1
+	;;
+/tmp/*)	;;
+*)
+	v "Image not in /tmp, copying..."
+	cp -f "$IMAGE" /tmp/sysupgrade.img
+	IMAGE=/tmp/sysupgrade.img
+	;;
 esac
 
 json_load "$(/usr/libexec/validate_firmware_image "$IMAGE")" || {
@@ -420,11 +420,11 @@ json_get_var forceable "forceable"
 
 if [ -n "$CONF_IMAGE" ]; then
 	case "$(get_magic_word "$CONF_IMAGE" cat)" in
-		# .gz files
-		1f8b) ;;
-		*)
-			echo "Invalid config file. Please use only .tar.gz files" >&2
-			exit 1
+	# .gz files
+	1f8b) ;;
+	*)
+		echo "Invalid config file. Please use only .tar.gz files" >&2
+		exit 1
 		;;
 	esac
 	get_image "$CONF_IMAGE" "cat" > "$CONF_TAR"

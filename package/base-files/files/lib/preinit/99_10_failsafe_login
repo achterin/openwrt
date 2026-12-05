@@ -6,12 +6,12 @@ failsafe_shell() {
 	[ -n "$consoles" ] || consoles=console
 	for console in $consoles; do
 		case "$console" in
-			console|tty[0-9]*)
-				term=${TERM:-linux}
-				;;
-			*)
-				term=vt102
-				;;
+		console|tty[0-9]*)
+			term=${TERM:-linux}
+			;;
+		*)
+			term=vt102
+			;;
 		esac
 		# Running asynchronously via the shell's & would ignore SIGINT,
 		# breaking ^C. Use start-stop-daemon instead.
